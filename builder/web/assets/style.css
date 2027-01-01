@@ -171,3 +171,6 @@ tbody tr.item-row:hover{background:#182236}
   flex: 1; min-width: 200px; margin: 0; padding-bottom: 12px;
   text-align: center; color: #8a93a5; font-size: 12px;
 }
+.pagination button:disabled { opacity: .35; cursor: default; }
+.pagination .page-ellipsis { align-self: center; color: #8a93a5; }
+.pagination .page-total { align-self: center; margin-left: 8px; color: #8a93a5; font-size: 12.5px; }

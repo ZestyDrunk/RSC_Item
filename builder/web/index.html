@@ -199,6 +199,8 @@ const STRINGS = {
     quickActive: (id) => `クイック: ${id}`,
     devTitle: "開発者モード: オンにするとリスト・カードのクリックで生フィールドを表示します",
     sourceNote: "表示文字列は item.dat や Lua ファイルの内容そのままです。",
+    firstPage: "最初へ", prevPage: "前へ", nextPage: "次へ", lastPage: "最後へ",
+    pageOf: (current, total) => `${current} / 全${total}ページ`,
   },
   en: {
     title: "Item Data", items: "Items", options: "Options",
@@ -227,6 +229,8 @@ const STRINGS = {
     quickActive: (id) => `Quick: ${id}`,
     devTitle: "Developer mode: click a row or card to see raw fields",
     sourceNote: "Displayed text is taken as-is from item.dat and the Lua files.",
+    firstPage: "First", prevPage: "Previous", nextPage: "Next", lastPage: "Last",
+    pageOf: (current, total) => `Page ${current} of ${total}`,
   },
 };
 const t = (key) => (STRINGS[LANG] || STRINGS.ja)[key] ?? STRINGS.ja[key] ?? key;
@@ -496,10 +500,26 @@ function pageSlice(rows, page, size) {
   return { total, current, rows: rows.slice((current - 1) * size, current * size) };
 }
 function paginationHtml(current, total, kind) {
-  const pages = [];
-  for (let p = Math.max(1, current - 2); p <= Math.min(total, current + 2); p++) pages.push(p);
-  return pages.map((p) =>
-    `<button type="button" data-page-kind="${kind}" data-page="${p}" class="${p === current ? "active" : ""}">${p}</button>`).join("");
+  const button = (page, label, title, disabled = false) =>
+    `<button type="button" data-page-kind="${kind}" data-page="${page}" title="${esc(title)}"${disabled ? " disabled" : ""}>${label}</button>`;
+  const pageButton = (p) =>
+    `<button type="button" data-page-kind="${kind}" data-page="${p}" class="${p === current ? "active" : ""}">${p}</button>`;
+  const pages = new Set([1, total]);
+  for (let p = Math.max(1, current - 2); p <= Math.min(total, current + 2); p++) pages.add(p);
+  const sorted = [...pages].sort((a, b) => a - b);
+  let numbers = "";
+  let previous = 0;
+  for (const p of sorted) {
+    if (previous && p - previous > 1) numbers += `<span class="page-ellipsis">…</span>`;
+    numbers += pageButton(p);
+    previous = p;
+  }
+  return button(1, "«", t("firstPage"), current === 1)
+    + button(current - 1, "‹", t("prevPage"), current === 1)
+    + numbers
+    + button(current + 1, "›", t("nextPage"), current === total)
+    + button(total, "»", t("lastPage"), current === total)
+    + `<span class="page-total">${esc(t("pageOf")(current, total))}</span>`;
 }
 function renderItems() {
   const size = Number($("pageSize").value);
