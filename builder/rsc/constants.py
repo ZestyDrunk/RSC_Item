@@ -56,6 +56,8 @@ LIMIT_LABELS = {
 # rather than a hidden special case in the UI code.
 BFU_ITEM_IDS = frozenset(range(4912, 4929))
 QUICK_FILTERS = [
+    {"id": "unique", "label": "ユニーク"},
+    {"id": "dxu", "label": "DXU"},
     {"id": "775", "label": "775"},
     {"id": "BFU", "label": "BFU"},
     {"id": "800", "label": "800"},
@@ -63,8 +65,6 @@ QUICK_FILTERS = [
     {"id": "1000", "label": "1000"},
     {"id": "1100", "label": "1100"},
     {"id": "1250", "label": "1250"},
-    {"id": "unique", "label": "ユニーク"},
-    {"id": "dxu", "label": "DXU"},
 ]
 
 # English display tables. Job names match the client's English text;

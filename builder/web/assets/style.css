@@ -160,3 +160,14 @@ tbody tr.item-row:hover{background:#182236}
 }
 .lang-switch { padding-bottom: 12px; }
 .site-header .dev-toggle { margin-left: 0; }
+
+/* Card view shows the icon at double size, like the reference layout. */
+.item-card .icon-wrap { width: 68px; height: 68px; flex: 0 0 68px; margin-right: 0; }
+.item-card .item-icon { transform: scale(2); transform-origin: top left; }
+.item-card .badge-img.tl { transform: scale(2); transform-origin: top left; }
+.item-card .badge-img.br { transform: scale(2); transform-origin: bottom right; }
+.brand-logo { width: 40px; height: 40px; border-radius: 9px; }
+.source-note {
+  flex: 1; min-width: 200px; margin: 0; padding-bottom: 12px;
+  text-align: center; color: #8a93a5; font-size: 12px;
+}
