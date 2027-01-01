@@ -41,6 +41,9 @@ def test_effect_formatting():
           "prefix effect range")
     check(format_unique_op("resistance [0]##", [5]) == "resistance 5%",
           "percent marker")
+    check(format_prefix_effect("[1]職業スキルレベル [0] 増加", [1, 1, 16, 16, 0],
+                               103, ["剣士"] * 16 + ["霊術師"]) == "霊術師職業スキルレベル 1 増加",
+          "job index in effect 103")
 
 
 def test_jobs_limits_badges():

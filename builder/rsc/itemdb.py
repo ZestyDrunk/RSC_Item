@@ -200,7 +200,7 @@ def _parse_item_record(record: bytes, names: dict[int, str],
             continue
         template = prefix_templates.get(effect_id)
         if template:
-            text = format_unique_op(template, values)
+            text = format_unique_op(template, values, effect_id, LANGUAGES[lang]["jobs"])
             if text:
                 unique_op_texts.append(text)
 
@@ -278,7 +278,7 @@ def _parse_item_record(record: bytes, names: dict[int, str],
 
 
 def _parse_op_record(record: bytes, prefix_names: dict[int, dict[str, str]],
-                     prefix_templates: dict[int, str]) -> dict:
+                     prefix_templates: dict[int, str], lang: str = "ja") -> dict:
     op_id = _u16(record, 0)
     type_id = _u16(record, 4)
     values = [_u16(record, 6 + k * 2) for k in range(5)]
@@ -297,7 +297,7 @@ def _parse_op_record(record: bytes, prefix_names: dict[int, dict[str, str]],
         "nameOriginalSecond": original_second,
         "reqLv": _u16(record, 56),
         "price": _u16(record, 60),
-        "effect": format_prefix_effect(template, values) if template else "",
+        "effect": format_prefix_effect(template, values, type_id, LANGUAGES[lang]["jobs"]) if template else "",
         "template": template,
         "raw": {
             "word58": _u16(record, 58),
@@ -347,7 +347,7 @@ def parse_item_dat(path: Path, names: dict[int, str],
             record = decode_scenario_buffer(enc, decode_key)
             if _u16(record, 0) != i:
                 raise ValueError(f"OP index is not sequential at {i}: {_u16(record, 0)}")
-            ops.append(_parse_op_record(record, prefix_names, prefix_templates))
+            ops.append(_parse_op_record(record, prefix_names, prefix_templates, lang))
     else:
         ops_end = items_end + 4
 

@@ -92,14 +92,20 @@ def format_generate_effect(template: str, params: list[dict], effect_id: int) ->
     return strip_color_tags(_PLACEHOLDER_RE.sub(repl, template or "")).strip()
 
 
-def format_unique_op(template: str, values: list[int]) -> str:
-    """Unique OP: [k] refers directly to the k-th signed value."""
+def format_unique_op(template: str, values: list[int], effect_id: int = -1,
+                     job_names: list[str] | None = None) -> str:
+    """Unique OP: [k] refers directly to the k-th signed value.
+
+    Effect 103 is special: [1] is a job index, shown as the job name.
+    """
 
     def repl(match: re.Match) -> str:
         sign, index = match.group(1), int(match.group(2))
         if index >= len(values):
             return ""
         value = int(values[index])
+        if effect_id == 103 and index == 1 and job_names and 0 <= value < len(job_names):
+            return job_names[value]
         if value == 0xFFFF:
             return ""
         if sign == "+" and value > 0:
@@ -111,11 +117,19 @@ def format_unique_op(template: str, values: list[int]) -> str:
     return strip_color_tags(_PLACEHOLDER_RE.sub(repl, template or "")).strip()
 
 
-def format_prefix_effect(template: str, values: list[int]) -> str:
-    """Prefix OP record: [0]=v0~v1, [1]=v2~v3, [2]=v4."""
+def format_prefix_effect(template: str, values: list[int], effect_id: int = -1,
+                         job_names: list[str] | None = None) -> str:
+    """Prefix OP record: [0]=v0~v1, [1]=v2~v3, [2]=v4.
+
+    Effect 103 is special: [1] is a job index, shown as the job name.
+    """
 
     def repl(match: re.Match) -> str:
         sign, index = match.group(1), int(match.group(2))
+        if effect_id == 103 and index == 1 and job_names and len(values) >= 3:
+            job = int(values[2])
+            if 0 <= job < len(job_names):
+                return job_names[job]
         if index == 0 and len(values) >= 2:
             return _format_range(int(values[0]), int(values[1]), sign)
         if index == 1 and len(values) >= 4:
