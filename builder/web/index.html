@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RSC アイテムデータ</title>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/badges.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="brand">
+    <div class="brand-mark" aria-hidden="true">◆</div>
+    <div>
+      <h1>RSC <span>アイテムデータ</span></h1>
+      <div class="brand-sub" id="metaLine">読み込み中…</div>
+    </div>
+  </div>
+  <nav class="tabs" aria-label="表示切替">
+    <button id="tabItems" class="tab active" type="button">アイテム</button>
+    <button id="tabPrefixes" class="tab" type="button">オプション</button>
+  </nav>
+  <label class="dev-toggle" title="開発者モード: オンにするとリスト・カードのクリックで生フィールドを表示します">
+    <input type="checkbox" id="devToggle" aria-label="開発者モード">
+    <span class="dev-switch" aria-hidden="true"></span>
+    <span class="dev-label">DEV</span>
+  </label>
+</header>
+
+<main>
+  <section id="itemsPanel">
+    <div class="panel controls">
+      <div class="filter-grid">
+        <span class="area-label filter-title">詳細：</span>
+        <div class="field">
+          <span class="field-label">操作</span>
+          <span class="seg"><button id="btnReset" type="button">条件クリア</button></span>
+        </div>
+        <label class="field grow">キーワード
+          <input id="q" type="text" placeholder="名前・効果・IDで検索">
+        </label>
+        <label class="field">種別
+          <select id="qType"><option value="">すべて</option></select>
+        </label>
+        <label class="field">職業
+          <select id="qJob"><option value="">すべて</option></select>
+        </label>
+        <label class="field">性別
+          <select id="qGender">
+            <option value="">すべて</option>
+            <option value="male">男性専用</option>
+            <option value="female">女性専用</option>
+          </select>
+        </label>
+        <label class="field">要求Lv
+          <span class="inline">
+            <input id="qReq" type="number" min="0">
+            <label class="check"><input id="qReqMin" type="checkbox">以上</label>
+          </span>
+        </label>
+        <label class="field">DropLv
+          <input id="qDrop" type="number" min="0">
+        </label>
+      </div>
+      <div class="limit-legend">
+        <span class="area-label">制限バッジ：</span>
+        <span id="limitFilters" class="button-row"></span>
+        <span class="limit-legend-note">制限のない項目にはバッジを表示しません。</span>
+      </div>
+      <div class="quick-section">
+        <div class="quick-row">
+          <span class="area-label">クイック絞り込み：</span>
+          <span id="quickFilters" class="button-row"></span>
+        </div>
+        <div class="field-view-group">
+          <div class="inline-field">
+            <label for="pageSize">表示数</label>
+            <select id="pageSize">
+              <option>20</option><option selected>50</option><option>100</option><option>200</option>
+            </select>
+          </div>
+          <div class="inline-field">
+            <label>表示形式</label>
+            <button type="button" class="view-switch" id="viewSwitch" role="switch" aria-checked="false" aria-label="表示形式（リスト／カード）">
+              <span class="view-knob" aria-hidden="true"></span>
+              <span class="view-opt" data-view="list">リスト</span>
+              <span class="view-opt" data-view="card">カード</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="result-line"><span id="resultCount"></span><span id="activeFilter"></span></div>
+    <div id="listView" class="panel table-wrap">
+      <table>
+        <thead><tr>
+          <th data-sort="id">ID</th>
+          <th data-sort="name">名称</th>
+          <th data-sort="typeName">種別</th>
+          <th data-sort="reqLv">要求Lv</th>
+          <th data-sort="dropLv">DropLv</th>
+          <th>制限</th>
+        </tr></thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+    <div id="cardView" class="card-grid" hidden></div>
+    <div id="pagination" class="pagination"></div>
+  </section>
+
+  <section id="prefixesPanel" hidden>
+    <div class="panel controls">
+      <div class="filter-grid">
+        <span class="area-label filter-title">詳細：</span>
+        <div class="field">
+          <span class="field-label">操作</span>
+          <span class="seg"><button id="btnReset" type="button">条件クリア</button></span>
+        </div>
+        <label class="field grow">キーワード
+          <input id="pq" type="text" placeholder="名前・効果・コードで検索">
+        </label>
+        <label class="field">表示数
+          <select id="pPageSize"><option>20</option><option selected>50</option><option>100</option></select>
+        </label>
+      </div>
+    </div>
+    <div class="result-line"><span id="prefixCount"></span></div>
+    <div class="panel table-wrap">
+      <table>
+        <thead><tr><th>ID</th><th>名称</th><th>効果</th><th>要求Lv</th><th>コード</th></tr></thead>
+        <tbody id="prefixBody"></tbody>
+      </table>
+    </div>
+    <div id="prefixPagination" class="pagination"></div>
+  </section>
+</main>
+
+<div id="devModal" class="modal" hidden>
+  <div class="modal-panel">
+    <div class="modal-head">
+      <strong id="devTitle">DEV</strong>
+      <button id="devClose" type="button" class="ghost-button">閉じる</button>
+    </div>
+    <pre id="devBody"></pre>
+  </div>
+</div>
+
+<script src="data/meta.js"></script>
+<script src="data/items.js"></script>
+<script src="data/prefixes.js"></script>
+<script>
+"use strict";
+
+const META = window.RSC_META || {};
+const ITEMS = window.RSC_ITEMS || [];
+const PREFIXES = window.RSC_PREFIXES || [];
+const $ = (id) => document.getElementById(id);
+const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (c) => ({
+  "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+}[c]));
+
+const state = {
+  tab: "items",
+  view: "list",
+  page: 1,
+  prefixPage: 1,
+  sortKey: "id",
+  sortAsc: true,
+  quick: "",
+  limits: new Set(),
+  filtered: [],
+  filteredPrefixes: [],
+  dev: false,
+};
+
+function iconHtml(item) {
+  if (!item.iconTile) return "";
+  const [tile, x, y] = item.iconTile;
+  const badges = item.badges || {};
+  const tl = badges.tl != null ? `<span class="badge-img tl badge-a${badges.tl}" title="${esc(badges.tlLabel || "")}"></span>` : "";
+  const br = badges.br != null ? `<span class="badge-img br badge-a${badges.br}" title="${esc(badges.brLabel || "")}"></span>` : "";
+  return `<span class="icon-wrap">${tl}<span class="item-icon" style="background-image:url('assets/item-icons/tile-${tile}.png');background-position:-${x}px -${y}px"></span>${br}</span>`;
+}
+function limitHtml(item) {
+  return (item.limits || []).map((key) =>
+    `<span class="limit">${esc((META.limitLabels || {})[key] || key)}</span>`).join("");
+}
+function bulletLines(text) {
+  return String(text || "").split("\n").map((line) => line.trim()).filter(Boolean)
+    .map((line, index) => index === 0 && !line.startsWith("- ") ? `- ${line}` : line);
+}
+function jobsText(item) {
+  const special = (item.requirementLines || []).find((line) => line.includes("専用アイテム"));
+  if (special) return special;
+  const allJobs = META.jobs || [];
+  const usable = item.jobs || [];
+  if (!usable.length || usable.length === allJobs.length) return "全職業";
+  const missing = allJobs.filter((_, index) => !usable.includes(index));
+  if (missing.length <= 5) return `全職業（${missing.join("・")}を除く）`;
+  return usable.map((index) => allJobs[index]).join("、");
+}
+function tooltipSections(item) {
+  // クライアントのアイテムツールチップ表示順に合わせる
+  const raw = item.raw || {};
+  const basic = [];
+  if ((item.limits || []).includes("trade")) basic.push("- 取引不可アイテム");
+  if (raw.coolTimeSecond && raw.coolTimeSecond !== 0xFFFF) {
+    basic.push(`- クールタイム ${raw.coolTimeSecond}秒`);
+  }
+  const wearLimit = ((raw.flags || 0) >> 25) & 7;
+  if (wearLimit) basic.push(`- 装備数制限(0/${wearLimit})`);
+  if (raw.extraGrade && raw.extraGrade !== 0xFFFF) {
+    basic.push(`- エクストラアイテム（グレード${raw.extraGrade}）`);
+  }
+  const attack = item.attack || {};
+  const valid = (value) => value && value !== 0xFFFF;
+  let attackValue = "";
+  if (valid(attack.low) && valid(attack.high)) {
+    attackValue = attack.low === attack.high ? `${attack.low}` : `${Math.min(attack.low, attack.high)}~${Math.max(attack.low, attack.high)}`;
+  } else if (valid(attack.low) || valid(attack.high)) {
+    attackValue = `${attack.low || attack.high}`;
+  }
+  if (attackValue || valid(attack.speedRaw)) {
+    const speed = valid(attack.speedRaw) ? ` (${(attack.speedRaw / 100).toFixed(2)} 秒)` : "";
+    basic.push(`- 攻撃力 ${attackValue}${speed}`.trim());
+  }
+  if (valid(attack.range)) basic.push(`- 射程 ${attack.range}`);
+  for (const text of [...(item.effects || []), ...(item.uniqueOps || [])]) {
+    basic.push(...bulletLines(text));
+  }
+
+  const reqLabels = ["力", "敏捷", "健康", "知恵", "知識", "カリスマ", "幸運"];
+  const req = [];
+  if (item.reqLv) {
+    req.push(raw.requireMaxLevel && raw.requireMaxLevel !== 0xFFFF
+      ? `- レベル ${item.reqLv} ~ ${raw.requireMaxLevel}`
+      : `- レベル ${item.reqLv}`);
+  }
+  (item.reqStatus || []).forEach((value, index) => {
+    if (value) req.push(`- ${reqLabels[index]} ${value}`);
+  });
+  const equipUseLabels = ["レベル", "力", "敏捷", "健康", "カリスマ", "知識", "知恵", "幸運"];
+  if (raw.equipUseLimitContents !== undefined && raw.equipUseLimitContents !== 0xFFFF
+      && raw.equipUseLimitMethod === 0xFFFF
+      && equipUseLabels[raw.equipUseLimitContents]) {
+    req.push(`- ${equipUseLabels[raw.equipUseLimitContents]} ${raw.equipUseLimitValue}`);
+  }
+
+  const supp = [];
+  if (item.price) supp.push(`- 価格: ${Number(item.price).toLocaleString()} G`);
+  if (item.stack > 1) supp.push(`- スタック上限 ${item.stack}`);
+
+  return [
+    ["基本情報", basic],
+    ["要求能力値", req],
+    ["着用可能な職業", [`- ${jobsText(item)}`]],
+    ["補足情報", supp],
+  ];
+}
+function sectionHtml(title, lines) {
+  if (!lines.length) return "";
+  return `<div class="tl-section"><div class="tl-title">&lt;${esc(title)}&gt;</div>${
+    lines.map((line) => `<div class="tl-line">${esc(line)}</div>`).join("")
+  }</div>`;
+}
+function tooltipSectionsHtml(item) {
+  return tooltipSections(item).map(([title, lines]) => sectionHtml(title, lines)).join("");
+}
+function detailHtml(item) {
+  return `<div class="detail-box">${tooltipSectionsHtml(item)}</div>`;
+}
+function origNameHtml(item) {
+  return item.nameOriginal && item.nameOriginal !== item.name
+    ? `<div class="orig-name">${esc(item.nameOriginal)}</div>` : "";
+}
+function cardHtml(item) {
+  return `<article class="item-card" data-id="${item.id}">
+    <div class="card-head">
+      ${iconHtml(item)}
+      <div class="card-head-text">
+        <div class="card-id">ID ${item.id}</div>
+        <div class="card-name">${esc(item.name)}</div>
+        ${origNameHtml(item)}
+        <div class="card-sub">
+          <span class="type-chip">${esc(item.typeName)}</span>
+          <span>DropLv ${item.dropLv}</span>
+          <span>係数 ${item.dropCoefficient}</span>
+        </div>
+        ${item.limits?.length ? `<div class="badge-line">${limitHtml(item)}</div>` : ""}
+      </div>
+    </div>
+    <div class="card-sections">${tooltipSectionsHtml(item)}</div>
+  </article>`;
+}
+
+function populateFilters() {
+  const typeSelect = $("qType");
+  for (const group of META.typeGroups || []) {
+    const optgroup = document.createElement("optgroup");
+    optgroup.label = group.label;
+    for (const typeId of group.types) {
+      const option = document.createElement("option");
+      option.value = String(typeId);
+      option.textContent = (META.types || {})[String(typeId)] || String(typeId);
+      optgroup.appendChild(option);
+    }
+    typeSelect.appendChild(optgroup);
+  }
+  const jobSelect = $("qJob");
+  (META.jobs || []).forEach((name, index) => {
+    const option = document.createElement("option");
+    option.value = String(index);
+    option.textContent = name;
+    jobSelect.appendChild(option);
+  });
+  $("quickFilters").innerHTML = (META.quickFilters || []).map((filter) =>
+    `<button type="button" class="chip" data-quick="${esc(filter.id)}">${esc(filter.label)}</button>`).join("");
+  $("limitFilters").innerHTML = Object.entries(META.limitLabels || {}).map(([key, label]) =>
+    `<button type="button" class="chip" data-limit="${esc(key)}">${esc(label)}</button>`).join("");
+  $("metaLine").textContent =
+    `Version ${META.gameVersion || "?"} / アイテム ${META.itemCount || ITEMS.length}件 / オプション ${META.prefixCount || PREFIXES.length}件 / 生成 ${META.generatedDate || ""}`;
+}
+
+function itemSearchText(item) {
+  if (!item._search) {
+    item._search = [
+      item.id, item.name, item.nameOriginal, item.typeName,
+      ...(item.effects || []), ...(item.uniqueOps || []), ...(item.jobNames || []),
+    ].join(" ").toLowerCase();
+  }
+  return item._search;
+}
+
+function applyFilters(resetPage = true) {
+  const q = $("q").value.trim().toLowerCase();
+  const type = $("qType").value;
+  const job = $("qJob").value;
+  const gender = $("qGender").value;
+  const req = $("qReq").value;
+  const reqMin = $("qReqMin").checked;
+  const drop = $("qDrop").value;
+  state.filtered = ITEMS.filter((item) => {
+    if (q && !itemSearchText(item).includes(q)) return false;
+    if (type !== "" && item.type !== Number(type)) return false;
+    if (job !== "" && !(item.jobs || []).includes(Number(job))) return false;
+    if (gender && item.gender !== gender) return false;
+    if (req !== "" && (reqMin ? item.reqLv < Number(req) : item.reqLv !== Number(req))) return false;
+    if (drop !== "" && item.dropLv !== Number(drop)) return false;
+    if (state.quick && !(item.quick || []).includes(state.quick)) return false;
+    for (const limit of state.limits) {
+      if (!(item.limits || []).includes(limit)) return false;
+    }
+    return true;
+  });
+  sortItems();
+  if (resetPage) state.page = 1;
+  renderItems();
+  syncUrl();
+}
+function sortItems() {
+  const key = state.sortKey;
+  state.filtered.sort((a, b) => {
+    const av = a[key], bv = b[key];
+    const result = typeof av === "string" ? av.localeCompare(bv, "ja") : (av || 0) - (bv || 0);
+    return state.sortAsc ? result : -result;
+  });
+}
+function pageSlice(rows, page, size) {
+  const total = Math.max(1, Math.ceil(rows.length / size));
+  const current = Math.min(Math.max(1, page), total);
+  return { total, current, rows: rows.slice((current - 1) * size, current * size) };
+}
+function paginationHtml(current, total, kind) {
+  const pages = [];
+  for (let p = Math.max(1, current - 2); p <= Math.min(total, current + 2); p++) pages.push(p);
+  return pages.map((p) =>
+    `<button type="button" data-page-kind="${kind}" data-page="${p}" class="${p === current ? "active" : ""}">${p}</button>`).join("");
+}
+function renderItems() {
+  const size = Number($("pageSize").value);
+  const page = pageSlice(state.filtered, state.page, size);
+  state.page = page.current;
+  $("resultCount").innerHTML = `<strong>${state.filtered.length}</strong> 件`;
+  $("activeFilter").textContent = state.quick ? `クイック: ${state.quick}` : "";
+  $("listView").hidden = state.view !== "list";
+  $("cardView").hidden = state.view !== "card";
+  if (state.view === "list") {
+    $("tableBody").innerHTML = page.rows.map((item) => `
+      <tr class="item-row" data-id="${item.id}">
+        <td>${item.id}</td>
+        <td>${iconHtml(item)}<strong>${esc(item.name)}</strong>${origNameHtml(item)}</td>
+        <td>${esc(item.typeName)}</td><td>${item.reqLv || "-"}</td><td>${item.dropLv}</td>
+        <td>${limitHtml(item)}</td>
+      </tr>
+      <tr class="detail-row" id="detail-${item.id}" hidden><td colspan="6">${detailHtml(item)}</td></tr>
+    `).join("");
+  } else {
+    $("cardView").innerHTML = page.rows.map(cardHtml).join("");
+  }
+  $("pagination").innerHTML = paginationHtml(page.current, page.total, "items");
+}
+function applyPrefixFilters(resetPage = true) {
+  const q = $("pq").value.trim().toLowerCase();
+  state.filteredPrefixes = PREFIXES.filter((prefix) => {
+    if (!q) return true;
+    return [prefix.id, prefix.code, prefix.name, prefix.nameSecond, prefix.nameOriginal, prefix.effect]
+      .join(" ").toLowerCase().includes(q);
+  });
+  if (resetPage) state.prefixPage = 1;
+  renderPrefixes();
+  syncUrl();
+}
+function renderPrefixes() {
+  const size = Number($("pPageSize").value);
+  const page = pageSlice(state.filteredPrefixes, state.prefixPage, size);
+  state.prefixPage = page.current;
+  $("prefixCount").innerHTML = `<strong>${state.filteredPrefixes.length}</strong> 件`;
+  $("prefixBody").innerHTML = page.rows.map((prefix) => `
+    <tr><td>${prefix.id}</td><td><strong>${esc(prefix.name)}</strong>
+      ${prefix.nameOriginal && prefix.nameOriginal !== prefix.name ? `<div class="muted">${esc(prefix.nameOriginal)}</div>` : ""}</td>
+      <td>${esc(prefix.effect)}</td><td>${prefix.reqLv || "-"}</td><td>${prefix.code}</td></tr>`).join("");
+  $("prefixPagination").innerHTML = paginationHtml(page.current, page.total, "prefixes");
+}
+function setTab(tab) {
+  state.tab = tab;
+  $("tabItems").classList.toggle("active", tab === "items");
+  $("tabPrefixes").classList.toggle("active", tab === "prefixes");
+  $("itemsPanel").hidden = tab !== "items";
+  $("prefixesPanel").hidden = tab !== "prefixes";
+  syncUrl();
+}
+function setView(view) {
+  state.view = view;
+  $("viewSwitch").setAttribute("aria-checked", view === "card" ? "true" : "false");
+  renderItems();
+  syncUrl();
+}
+function resetFilters() {
+  $("q").value = "";
+  $("qType").value = "";
+  $("qJob").value = "";
+  $("qGender").value = "";
+  $("qReq").value = "";
+  $("qReqMin").checked = false;
+  $("qDrop").value = "";
+  state.quick = "";
+  state.limits.clear();
+  document.querySelectorAll("[data-quick],[data-limit]").forEach((button) =>
+    button.classList.remove("active"));
+  applyFilters(true);
+}
+function syncUrl() {
+  const params = new URLSearchParams();
+  if (state.tab !== "items") params.set("tab", state.tab);
+  if ($("q").value) params.set("q", $("q").value);
+  if ($("qType").value) params.set("type", $("qType").value);
+  if ($("qJob").value) params.set("job", $("qJob").value);
+  if ($("qGender").value) params.set("gender", $("qGender").value);
+  if ($("qReq").value) params.set("req", $("qReq").value);
+  if ($("qReqMin").checked) params.set("reqMin", "1");
+  if ($("qDrop").value) params.set("drop", $("qDrop").value);
+  if (state.quick) params.set("quick", state.quick);
+  if (state.limits.size) params.set("limits", [...state.limits].join(","));
+  if (state.view !== "list") params.set("view", state.view);
+  if (state.page > 1) params.set("page", state.page);
+  const query = params.toString();
+  history.replaceState(null, "", query ? `?${query}` : location.pathname);
+}
+function restoreUrl() {
+  const params = new URLSearchParams(location.search);
+  $("q").value = params.get("q") || "";
+  $("qType").value = params.get("type") || "";
+  $("qJob").value = params.get("job") || "";
+  $("qGender").value = params.get("gender") || "";
+  $("qReq").value = params.get("req") || "";
+  $("qReqMin").checked = params.get("reqMin") === "1";
+  $("qDrop").value = params.get("drop") || "";
+  state.quick = params.get("quick") || "";
+  state.limits = new Set((params.get("limits") || "").split(",").filter(Boolean));
+  state.view = params.get("view") === "card" ? "card" : "list";
+  state.page = Number(params.get("page") || 1);
+  document.querySelectorAll("[data-quick]").forEach((button) =>
+    button.classList.toggle("active", button.dataset.quick === state.quick));
+  document.querySelectorAll("[data-limit]").forEach((button) =>
+    button.classList.toggle("active", state.limits.has(button.dataset.limit)));
+  setView(state.view);
+  setTab(params.get("tab") === "prefixes" ? "prefixes" : "items");
+}
+function showDev(item) {
+  $("devTitle").textContent = `DEV ${item.id}: ${item.name}`;
+  $("devBody").textContent = JSON.stringify(item, null, 2);
+  $("devModal").hidden = false;
+}
+
+function bindEvents() {
+  for (const id of ["q", "qType", "qJob", "qGender", "qReq", "qReqMin", "qDrop", "pageSize"]) {
+    $(id).addEventListener("input", () => applyFilters(true));
+    $(id).addEventListener("change", () => applyFilters(true));
+  }
+  $("pq").addEventListener("input", () => applyPrefixFilters(true));
+  $("pPageSize").addEventListener("change", () => applyPrefixFilters(true));
+  $("tabItems").addEventListener("click", () => setTab("items"));
+  $("tabPrefixes").addEventListener("click", () => setTab("prefixes"));
+  $("viewSwitch").addEventListener("click", () =>
+    setView(state.view === "list" ? "card" : "list"));
+  $("btnReset").addEventListener("click", resetFilters);
+  $("quickFilters").addEventListener("click", (event) => {
+    const button = event.target.closest("[data-quick]");
+    if (!button) return;
+    state.quick = state.quick === button.dataset.quick ? "" : button.dataset.quick;
+    document.querySelectorAll("[data-quick]").forEach((b) =>
+      b.classList.toggle("active", b.dataset.quick === state.quick));
+    applyFilters(true);
+  });
+  $("limitFilters").addEventListener("click", (event) => {
+    const button = event.target.closest("[data-limit]");
+    if (!button) return;
+    const key = button.dataset.limit;
+    state.limits.has(key) ? state.limits.delete(key) : state.limits.add(key);
+    button.classList.toggle("active", state.limits.has(key));
+    applyFilters(true);
+  });
+  document.querySelectorAll("th[data-sort]").forEach((th) => {
+    th.addEventListener("click", () => {
+      const key = th.dataset.sort;
+      state.sortAsc = state.sortKey === key ? !state.sortAsc : true;
+      state.sortKey = key;
+      applyFilters(false);
+    });
+  });
+  document.addEventListener("click", (event) => {
+    const pageButton = event.target.closest("[data-page]");
+    if (pageButton) {
+      if (pageButton.dataset.pageKind === "prefixes") {
+        state.prefixPage = Number(pageButton.dataset.page);
+        renderPrefixes();
+      } else {
+        state.page = Number(pageButton.dataset.page);
+        renderItems();
+        syncUrl();
+      }
+      window.scrollTo(0, 0);
+      return;
+    }
+    const row = event.target.closest(".item-row,.item-card");
+    if (!row) return;
+    const item = ITEMS.find((candidate) => candidate.id === Number(row.dataset.id));
+    if (!item) return;
+    if (state.dev) {
+      showDev(item);
+    } else if (row.classList.contains("item-row")) {
+      const detail = $(`detail-${item.id}`);
+      if (detail) detail.hidden = !detail.hidden;
+    }
+  });
+  $("devToggle").addEventListener("change", () => { state.dev = $("devToggle").checked; });
+  $("devClose").addEventListener("click", () => { $("devModal").hidden = true; });
+  $("devModal").addEventListener("click", (event) => {
+    if (event.target === $("devModal")) $("devModal").hidden = true;
+  });
+}
+
+populateFilters();
+bindEvents();
+restoreUrl();
+applyFilters(false);
+applyPrefixFilters(false);
+
+</script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# 生成時の中間ファイル
+debug/
+index_test.html
+*_extracted_items.json
+*_render_input.json
+*_render_input_JP_added.json
+
+# ローカル抽出アイコン（生成タイルは assets/ 側で管理）
+builder/iconItem/
+
+# ローカル作業用（公開しない）
+AGENTS.md
+builder/legacy/
+docs/
+
+# OS
+.DS_Store
+Thumbs.db
