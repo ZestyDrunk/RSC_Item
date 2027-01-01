@@ -1,6 +1,7 @@
 # RSC アイテムデータビューア
 
 RSC のアイテム／オプションデータをブラウザで検索・閲覧できる静的サイトです。
+日本語／英語を切り替えできます（初期表示はブラウザ言語で判定）。
 
 - 対象バージョン（生成時）: Version 612
 - 生成件数: アイテム 6,806 件 / オプション 659 件
@@ -39,13 +40,17 @@ python builder\build_item_site.py --game-dir "<クライアントフォルダ>"
 - `lang\jp\special_itemExplain.lua`
 - `lang\jp\special_prefixExplain.lua`
 - `lang\jp\special_prefixNames.lua`
+- `lang\en\special_itemNames.lua`（英語表示用。無ければ日本語のみ生成）
+- `lang\en\special_itemExplain.lua`
+- `lang\en\special_prefixExplain.lua`
+- `lang\en\special_prefixNames.lua`
 
 ## リポジトリ構成
 
 ```text
 index.html    生成済みサイト
 assets/       生成済み CSS / アイコン / バッジ
-data/         生成済みデータ（meta.js / items.js / prefixes.js）
+data/         生成済みデータ（言語別に分割）
 builder/      生成ツール（build_item_site.py が入口）
 ```
 

@@ -18,8 +18,8 @@ from .constants import (
     ITEM_NAME_ENCODING,
     ITEM_RECORD_SIZE,
     JOBS,
+    LANGUAGES,
     OP_RECORD_SIZE,
-    TYPE_MAP,
 )
 from .crypto import decode_scenario_buffer, generate_scenario_decode_key
 from .effects import format_generate_effect, format_prefix_effect, format_unique_op, strip_color_tags
@@ -41,7 +41,7 @@ def _text(raw: bytes, encoding: str = ITEM_NAME_ENCODING) -> str:
     return strip_color_tags(raw.split(b"\x00")[0].decode(encoding, errors="ignore")).strip()
 
 
-def resolve_jobs(job_mask: int, male_ok: bool, female_ok: bool) -> tuple[list[int], list[str]]:
+def resolve_jobs(job_mask: int, male_ok: bool, female_ok: bool, lang: str = "ja") -> tuple[list[int], list[str]]:
     """Return usable job indexes and requirement display lines."""
     all_jobs = list(range(len(JOBS)))
     enabled_bits = [i for i in all_jobs if (job_mask >> i) & 1]
@@ -50,9 +50,9 @@ def resolve_jobs(job_mask: int, male_ok: bool, female_ok: bool) -> tuple[list[in
 
     if len(enabled_bits) == len(JOBS) or not enabled_bits:
         if male_ok and not female_ok:
-            return male_jobs, ["男性キャラ専用アイテム"]
+            return male_jobs, [LANGUAGES[lang]["maleOnly"]]
         if female_ok and not male_ok:
-            return female_jobs, ["女性キャラ専用アイテム"]
+            return female_jobs, [LANGUAGES[lang]["femaleOnly"]]
         if male_ok and female_ok:
             return all_jobs, []
         return [], []
@@ -61,7 +61,7 @@ def resolve_jobs(job_mask: int, male_ok: bool, female_ok: bool) -> tuple[list[in
         i for i in enabled_bits
         if (JOBS[i][1] == 0 and male_ok) or (JOBS[i][1] == 1 and female_ok)
     ]
-    return usable, [JOBS[i][0] for i in usable]
+    return usable, [LANGUAGES[lang]["jobs"][i] for i in usable]
 
 
 def compute_limits(record: bytes) -> list[str]:
@@ -141,18 +141,19 @@ def quick_tags(item: dict) -> list[str]:
     return tags
 
 
-def _parse_item_record(record: bytes, jp_names: dict[int, str],
+def _parse_item_record(record: bytes, names: dict[int, str],
                        item_templates: dict[int, str],
-                       prefix_templates: dict[int, str]) -> dict:
+                       prefix_templates: dict[int, str],
+                       lang: str = "ja") -> dict:
     item_id = _u32(record, 0)
     original_name = _text(record[4:68])
-    jp_name = strip_color_tags(jp_names.get(item_id) or "").strip()
+    local_name = strip_color_tags(names.get(item_id) or "").strip()
     type_id = _u16(record, 76)
     gender_word = _u16(record, 356)
     male_ok = bool(gender_word & 0x10)
     female_ok = bool(gender_word & 0x20)
     job_mask = _u32(record, 358)
-    usable_jobs, requirement_lines = resolve_jobs(job_mask, male_ok, female_ok)
+    usable_jobs, requirement_lines = resolve_jobs(job_mask, male_ok, female_ok, lang)
 
     if type_id == 0:
         low_ap, high_ap = _u16(record, 110), _u16(record, 108)
@@ -205,11 +206,11 @@ def _parse_item_record(record: bytes, jp_names: dict[int, str],
 
     item = {
         "id": item_id,
-        "name": jp_name or original_name,
-        "nameJp": jp_name,
+        "name": local_name or original_name,
+        "nameLocal": local_name,
         "nameOriginal": original_name,
         "type": type_id,
-        "typeName": TYPE_MAP.get(type_id, str(type_id)),
+        "typeName": LANGUAGES[lang]["types"].get(type_id, str(type_id)),
         "icon": _u16(record, 138),
         "reqLv": _u16(record, 120),
         "dropLv": _u16(record, 148),
@@ -225,7 +226,7 @@ def _parse_item_record(record: bytes, jp_names: dict[int, str],
         },
         "reqStatus": list(struct.unpack_from("<7H", record, 122)),
         "jobs": usable_jobs,
-        "jobNames": [JOBS[i][0] for i in usable_jobs],
+        "jobNames": [LANGUAGES[lang]["jobs"][i] for i in usable_jobs],
         "requirementLines": requirement_lines,
         "gender": "male" if male_ok and not female_ok else ("female" if female_ok and not male_ok else ""),
         "limits": compute_limits(record),
@@ -283,15 +284,15 @@ def _parse_op_record(record: bytes, prefix_names: dict[int, dict[str, str]],
     values = [_u16(record, 6 + k * 2) for k in range(5)]
     original_first = _text(record[16:36])
     original_second = _text(record[36:56])
-    jp = prefix_names.get(op_id) or {}
+    local = prefix_names.get(op_id) or {}
     template = prefix_templates.get(type_id, "")
     return {
         "id": op_id,
         "code": _u16(record, 2),
         "type": type_id,
         "values": values,
-        "name": strip_color_tags(jp.get("first") or "").strip() or original_first,
-        "nameSecond": strip_color_tags(jp.get("second") or "").strip() or original_second,
+        "name": strip_color_tags(local.get("first") or "").strip() or original_first,
+        "nameSecond": strip_color_tags(local.get("second") or "").strip() or original_second,
         "nameOriginal": original_first,
         "nameOriginalSecond": original_second,
         "reqLv": _u16(record, 56),
@@ -308,10 +309,11 @@ def _parse_op_record(record: bytes, prefix_names: dict[int, dict[str, str]],
     }
 
 
-def parse_item_dat(path: Path, jp_names: dict[int, str],
+def parse_item_dat(path: Path, names: dict[int, str],
                    item_templates: dict[int, str],
                    prefix_templates: dict[int, str],
-                   prefix_names: dict[int, dict[str, str]]) -> dict:
+                   prefix_names: dict[int, dict[str, str]],
+                   lang: str = "ja") -> dict:
     raw = Path(path).read_bytes()
     if len(raw) < 12:
         raise ValueError(f"item.dat is too small: {path}")
@@ -331,7 +333,7 @@ def parse_item_dat(path: Path, jp_names: dict[int, str],
         record = decrypted_items[i * ITEM_RECORD_SIZE:(i + 1) * ITEM_RECORD_SIZE]
         if _u32(record, 0) != i:
             raise ValueError(f"item index is not sequential at {i}: {_u32(record, 0)}")
-        items.append(_parse_item_record(record, jp_names, item_templates, prefix_templates))
+        items.append(_parse_item_record(record, names, item_templates, prefix_templates, lang))
 
     op_count = struct.unpack("<i", decode_scenario_buffer(raw[items_end:items_end + 4], decode_key))[0]
     ops = []

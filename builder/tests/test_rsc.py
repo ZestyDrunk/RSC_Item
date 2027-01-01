@@ -39,6 +39,8 @@ def test_effect_formatting():
     check(format_unique_op("力 [0] 増加", [-2]) == "力 -2 増加", "signed unique op")
     check(format_prefix_effect("力 [0] 増加", [1, 3, 0, 0, 0]) == "力 1~3 増加",
           "prefix effect range")
+    check(format_unique_op("resistance [0]##", [5]) == "resistance 5%",
+          "percent marker")
 
 
 def test_jobs_limits_badges():
@@ -46,6 +48,8 @@ def test_jobs_limits_badges():
     check(len(usable) == 22 and lines == [], "all jobs")
     usable, lines = resolve_jobs(0, True, False)
     check(lines == ["男性キャラ専用アイテム"] and usable, "male only")
+    usable, lines = resolve_jobs(0, False, True, lang="en")
+    check(lines == ["Female characters only"] and usable, "female only en")
 
     record = bytearray(426)
     struct.pack_into("<H", record, 76, 18)      # type

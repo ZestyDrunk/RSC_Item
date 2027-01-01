@@ -14,7 +14,8 @@ _COLOR_TAG_RE = re.compile(r"<c:\w+>|<n>")
 
 
 def strip_color_tags(text: str) -> str:
-    return _COLOR_TAG_RE.sub("", text or "")
+    # "##" is the client's percent marker in effect templates.
+    return _COLOR_TAG_RE.sub("", text or "").replace("##", "%")
 
 
 def _round_half_away(value: float) -> int:

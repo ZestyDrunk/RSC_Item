@@ -12,14 +12,18 @@
   <div class="brand">
     <div class="brand-mark" aria-hidden="true">◆</div>
     <div>
-      <h1>RSC <span>アイテムデータ</span></h1>
+      <h1>RSC <span data-i18n="title">アイテムデータ</span></h1>
       <div class="brand-sub" id="metaLine">読み込み中…</div>
     </div>
   </div>
   <nav class="tabs" aria-label="表示切替">
-    <button id="tabItems" class="tab active" type="button">アイテム</button>
-    <button id="tabPrefixes" class="tab" type="button">オプション</button>
+    <button id="tabItems" class="tab active" type="button" data-i18n="items">アイテム</button>
+    <button id="tabPrefixes" class="tab" type="button" data-i18n="options">オプション</button>
   </nav>
+  <div class="lang-switch" role="group" aria-label="Language">
+    <button type="button" data-lang="ja">日本語</button>
+    <button type="button" data-lang="en">English</button>
+  </div>
   <label class="dev-toggle" title="開発者モード: オンにするとリスト・カードのクリックで生フィールドを表示します">
     <input type="checkbox" id="devToggle" aria-label="開発者モード">
     <span class="dev-switch" aria-hidden="true"></span>
@@ -31,31 +35,31 @@
   <section id="itemsPanel">
     <div class="panel controls">
       <div class="filter-grid">
-        <span class="area-label filter-title">詳細：</span>
+        <span class="area-label filter-title" data-i18n="detail">詳細：</span>
         <div class="field">
-          <span class="field-label">操作</span>
-          <span class="seg"><button id="btnReset" type="button">条件クリア</button></span>
+          <span class="field-label" data-i18n="operation">操作</span>
+          <span class="seg"><button class="btn-reset" type="button">条件クリア</button></span>
         </div>
-        <label class="field grow">キーワード
+        <label class="field grow"><span data-i18n="keyword">キーワード</span>
           <input id="q" type="text" placeholder="名前・効果・IDで検索">
         </label>
-        <label class="field">種別
-          <select id="qType"><option value="">すべて</option></select>
+        <label class="field"><span data-i18n="type">種別</span>
+          <select id="qType"><option value="" data-i18n="all">すべて</option></select>
         </label>
-        <label class="field">職業
-          <select id="qJob"><option value="">すべて</option></select>
+        <label class="field"><span data-i18n="job">職業</span>
+          <select id="qJob"><option value="" data-i18n="all">すべて</option></select>
         </label>
-        <label class="field">性別
+        <label class="field"><span data-i18n="gender">性別</span>
           <select id="qGender">
-            <option value="">すべて</option>
-            <option value="male">男性専用</option>
-            <option value="female">女性専用</option>
+            <option value="" data-i18n="all">すべて</option>
+            <option value="male" data-i18n="maleOnlyOpt">男性専用</option>
+            <option value="female" data-i18n="femaleOnlyOpt">女性専用</option>
           </select>
         </label>
-        <label class="field">要求Lv
+        <label class="field"><span data-i18n="reqLv">要求Lv</span>
           <span class="inline">
             <input id="qReq" type="number" min="0">
-            <label class="check"><input id="qReqMin" type="checkbox">以上</label>
+            <label class="check"><input id="qReqMin" type="checkbox"><span data-i18n="orMore">以上</span></label>
           </span>
         </label>
         <label class="field">DropLv
@@ -63,28 +67,28 @@
         </label>
       </div>
       <div class="limit-legend">
-        <span class="area-label">制限バッジ：</span>
+        <span class="area-label" data-i18n="limitBadges">制限バッジ：</span>
         <span id="limitFilters" class="button-row"></span>
-        <span class="limit-legend-note">制限のない項目にはバッジを表示しません。</span>
+        <span class="limit-legend-note" data-i18n="limitNote">制限のない項目にはバッジを表示しません。</span>
       </div>
       <div class="quick-section">
         <div class="quick-row">
-          <span class="area-label">クイック絞り込み：</span>
+          <span class="area-label" data-i18n="quick">クイック絞り込み：</span>
           <span id="quickFilters" class="button-row"></span>
         </div>
         <div class="field-view-group">
           <div class="inline-field">
-            <label for="pageSize">表示数</label>
+            <label for="pageSize" data-i18n="perPage">表示数</label>
             <select id="pageSize">
               <option>20</option><option selected>50</option><option>100</option><option>200</option>
             </select>
           </div>
           <div class="inline-field">
-            <label>表示形式</label>
+            <label data-i18n="viewMode">表示形式</label>
             <button type="button" class="view-switch" id="viewSwitch" role="switch" aria-checked="false" aria-label="表示形式（リスト／カード）">
               <span class="view-knob" aria-hidden="true"></span>
-              <span class="view-opt" data-view="list">リスト</span>
-              <span class="view-opt" data-view="card">カード</span>
+              <span class="view-opt" data-view="list" data-i18n="list">リスト</span>
+              <span class="view-opt" data-view="card" data-i18n="card">カード</span>
             </button>
           </div>
         </div>
@@ -96,11 +100,11 @@
       <table>
         <thead><tr>
           <th data-sort="id">ID</th>
-          <th data-sort="name">名称</th>
-          <th data-sort="typeName">種別</th>
-          <th data-sort="reqLv">要求Lv</th>
+          <th data-sort="name" data-i18n="name">名称</th>
+          <th data-sort="typeName" data-i18n="type">種別</th>
+          <th data-sort="reqLv" data-i18n="reqLv">要求Lv</th>
           <th data-sort="dropLv">DropLv</th>
-          <th>制限</th>
+          <th data-i18n="limits">制限</th>
         </tr></thead>
         <tbody id="tableBody"></tbody>
       </table>
@@ -112,15 +116,15 @@
   <section id="prefixesPanel" hidden>
     <div class="panel controls">
       <div class="filter-grid">
-        <span class="area-label filter-title">詳細：</span>
+        <span class="area-label filter-title" data-i18n="detail">詳細：</span>
         <div class="field">
-          <span class="field-label">操作</span>
-          <span class="seg"><button id="btnReset" type="button">条件クリア</button></span>
+          <span class="field-label" data-i18n="operation">操作</span>
+          <span class="seg"><button class="btn-reset" type="button">条件クリア</button></span>
         </div>
-        <label class="field grow">キーワード
+        <label class="field grow"><span data-i18n="keyword">キーワード</span>
           <input id="pq" type="text" placeholder="名前・効果・コードで検索">
         </label>
-        <label class="field">表示数
+        <label class="field"><span data-i18n="perPage">表示数</span>
           <select id="pPageSize"><option>20</option><option selected>50</option><option>100</option></select>
         </label>
       </div>
@@ -128,7 +132,7 @@
     <div class="result-line"><span id="prefixCount"></span></div>
     <div class="panel table-wrap">
       <table>
-        <thead><tr><th>ID</th><th>名称</th><th>効果</th><th>要求Lv</th><th>コード</th></tr></thead>
+        <thead><tr><th>ID</th><th data-i18n="name">名称</th><th data-i18n="effect">効果</th><th data-i18n="reqLv">要求Lv</th><th data-i18n="code">コード</th></tr></thead>
         <tbody id="prefixBody"></tbody>
       </table>
     </div>
@@ -140,21 +144,126 @@
   <div class="modal-panel">
     <div class="modal-head">
       <strong id="devTitle">DEV</strong>
-      <button id="devClose" type="button" class="ghost-button">閉じる</button>
+      <button id="devClose" type="button" class="ghost-button" data-i18n="close">閉じる</button>
     </div>
     <pre id="devBody"></pre>
   </div>
 </div>
 
 <script src="data/meta.js"></script>
-<script src="data/items.js"></script>
-<script src="data/prefixes.js"></script>
 <script>
 "use strict";
 
 const META = window.RSC_META || {};
-const ITEMS = window.RSC_ITEMS || [];
-const PREFIXES = window.RSC_PREFIXES || [];
+let ITEMS = [];
+let PREFIXES = [];
+const LANGUAGES = META.languages && META.languages.length ? META.languages : ["ja"];
+function detectLang() {
+  const fromUrl = new URLSearchParams(location.search).get("lang");
+  if (LANGUAGES.includes(fromUrl)) return fromUrl;
+  try {
+    const saved = localStorage.getItem("rsc-lang");
+    if (LANGUAGES.includes(saved)) return saved;
+  } catch (e) { /* storage unavailable */ }
+  const nav = (navigator.language || "").toLowerCase();
+  if (nav.startsWith("ja") && LANGUAGES.includes("ja")) return "ja";
+  return LANGUAGES.includes("en") ? "en" : LANGUAGES[0];
+}
+let LANG = detectLang();
+const STRINGS = {
+  ja: {
+    title: "アイテムデータ", items: "アイテム", options: "オプション",
+    detail: "詳細：", operation: "操作", reset: "条件クリア",
+    keyword: "キーワード", type: "種別", job: "職業", gender: "性別",
+    reqLv: "要求Lv", all: "すべて", maleOnlyOpt: "男性専用",
+    femaleOnlyOpt: "女性専用", orMore: "以上",
+    limitBadges: "制限バッジ：", limitNote: "制限のない項目にはバッジを表示しません。",
+    quick: "クイック絞り込み：", perPage: "表示数", viewMode: "表示形式",
+    list: "リスト", card: "カード", name: "名称", limits: "制限",
+    effect: "効果", code: "コード", close: "閉じる",
+    searchItems: "名前・効果・IDで検索", searchPrefixes: "名前・効果・コードで検索",
+    loading: "読み込み中…", count: "件", coefficient: "係数",
+    basic: "基本情報", requirements: "要求能力値", usableJobs: "着用可能な職業",
+    supplement: "補足情報", allJobs: "全職業",
+    exceptJobs: (names) => `全職業（${names.join("・")}を除く）`,
+    jobJoin: "、", maleOnly: "男性キャラ専用アイテム", femaleOnly: "女性キャラ専用アイテム",
+    untradable: "取引不可アイテム", coolTime: (sec) => `クールタイム ${sec}秒`,
+    wearLimit: (n) => `装備数制限(0/${n})`,
+    extraItem: (grade) => `エクストラアイテム（グレード${grade}）`,
+    attack: "攻撃力", range: "射程", seconds: "秒", level: "レベル",
+    price: "価格", stackLimit: "スタック上限",
+    metaLine: (v, items, prefixes, date) =>
+      `Version ${v} / アイテム ${items}件 / オプション ${prefixes}件 / 生成 ${date}`,
+    quickActive: (id) => `クイック: ${id}`,
+    devTitle: "開発者モード: オンにするとリスト・カードのクリックで生フィールドを表示します",
+  },
+  en: {
+    title: "Item Data", items: "Items", options: "Options",
+    detail: "Filters:", operation: "Actions", reset: "Clear",
+    keyword: "Keyword", type: "Type", job: "Job", gender: "Gender",
+    reqLv: "Req. Lv", all: "All", maleOnlyOpt: "Male only",
+    femaleOnlyOpt: "Female only", orMore: "or higher",
+    limitBadges: "Restrictions:", limitNote: "Items without restrictions show no badge.",
+    quick: "Quick filters:", perPage: "Per page", viewMode: "View",
+    list: "List", card: "Cards", name: "Name", limits: "Restrictions",
+    effect: "Effect", code: "Code", close: "Close",
+    searchItems: "Search by name, effect, or ID",
+    searchPrefixes: "Search by name, effect, or code",
+    loading: "Loading…", count: "items", coefficient: "Coef.",
+    basic: "Basic Info", requirements: "Requirements", usableJobs: "Usable Jobs",
+    supplement: "Additional Info", allJobs: "All jobs",
+    exceptJobs: (names) => `All jobs (except ${names.join(", ")})`,
+    jobJoin: ", ", maleOnly: "Male characters only", femaleOnly: "Female characters only",
+    untradable: "Untradable item", coolTime: (sec) => `Cool time ${sec}s`,
+    wearLimit: (n) => `Equip limit (0/${n})`,
+    extraItem: (grade) => `Extra item (grade ${grade})`,
+    attack: "Attack", range: "Range", seconds: "s", level: "Level",
+    price: "Price", stackLimit: "Stack limit",
+    metaLine: (v, items, prefixes, date) =>
+      `Version ${v} / ${items} items / ${prefixes} options / Generated ${date}`,
+    quickActive: (id) => `Quick: ${id}`,
+    devTitle: "Developer mode: click a row or card to see raw fields",
+  },
+};
+const t = (key) => (STRINGS[LANG] || STRINGS.ja)[key] ?? STRINGS.ja[key] ?? key;
+const L = () => (META.i18n || {})[LANG] || (META.i18n || {}).ja || {};
+const loadedData = new Set();
+function loadScript(src) {
+  return new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    script.src = src;
+    script.onload = resolve;
+    script.onerror = reject;
+    document.head.appendChild(script);
+  });
+}
+async function loadData(lang) {
+  if (!loadedData.has(lang)) {
+    const suffix = lang === "ja" ? "" : `.${lang}`;
+    await loadScript(`data/items${suffix}.js`);
+    const items = window.RSC_ITEMS || [];
+    await loadScript(`data/prefixes${suffix}.js`);
+    loadedData.add(lang);
+    loadedData[lang] = { items, prefixes: window.RSC_PREFIXES || [] };
+  }
+  ITEMS = loadedData[lang].items;
+  PREFIXES = loadedData[lang].prefixes;
+}
+function applyLangTexts() {
+  document.documentElement.lang = LANG;
+  document.title = `RSC ${t("title")}`;
+  document.querySelectorAll("[data-i18n]").forEach((el) => {
+    el.textContent = t(el.dataset.i18n);
+  });
+  document.querySelectorAll(".btn-reset").forEach((el) => { el.textContent = t("reset"); });
+  $("q").placeholder = t("searchItems");
+  $("pq").placeholder = t("searchPrefixes");
+  document.querySelector(".dev-toggle").title = t("devTitle");
+  document.querySelectorAll("[data-lang]").forEach((button) => {
+    button.classList.toggle("active", button.dataset.lang === LANG);
+    button.hidden = !LANGUAGES.includes(button.dataset.lang);
+  });
+}
 const $ = (id) => document.getElementById(id);
 const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (c) => ({
   "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
@@ -184,34 +293,34 @@ function iconHtml(item) {
 }
 function limitHtml(item) {
   return (item.limits || []).map((key) =>
-    `<span class="limit">${esc((META.limitLabels || {})[key] || key)}</span>`).join("");
+    `<span class="limit">${esc((L().limitLabels || {})[key] || key)}</span>`).join("");
 }
 function bulletLines(text) {
   return String(text || "").split("\n").map((line) => line.trim()).filter(Boolean)
     .map((line, index) => index === 0 && !line.startsWith("- ") ? `- ${line}` : line);
 }
 function jobsText(item) {
-  const special = (item.requirementLines || []).find((line) => line.includes("専用アイテム"));
-  if (special) return special;
-  const allJobs = META.jobs || [];
+  if (item.gender === "male" && (item.jobs || []).length >= 11) return t("maleOnly");
+  if (item.gender === "female" && (item.jobs || []).length >= 11) return t("femaleOnly");
+  const allJobs = L().jobs || [];
   const usable = item.jobs || [];
-  if (!usable.length || usable.length === allJobs.length) return "全職業";
+  if (!usable.length || usable.length === allJobs.length) return t("allJobs");
   const missing = allJobs.filter((_, index) => !usable.includes(index));
-  if (missing.length <= 5) return `全職業（${missing.join("・")}を除く）`;
-  return usable.map((index) => allJobs[index]).join("、");
+  if (missing.length <= 5) return t("exceptJobs")(missing);
+  return usable.map((index) => allJobs[index]).join(t("jobJoin"));
 }
 function tooltipSections(item) {
   // クライアントのアイテムツールチップ表示順に合わせる
   const raw = item.raw || {};
   const basic = [];
-  if ((item.limits || []).includes("trade")) basic.push("- 取引不可アイテム");
+  if ((item.limits || []).includes("trade")) basic.push(`- ${t("untradable")}`);
   if (raw.coolTimeSecond && raw.coolTimeSecond !== 0xFFFF) {
-    basic.push(`- クールタイム ${raw.coolTimeSecond}秒`);
+    basic.push(`- ${t("coolTime")(raw.coolTimeSecond)}`);
   }
   const wearLimit = ((raw.flags || 0) >> 25) & 7;
-  if (wearLimit) basic.push(`- 装備数制限(0/${wearLimit})`);
+  if (wearLimit) basic.push(`- ${t("wearLimit")(wearLimit)}`);
   if (raw.extraGrade && raw.extraGrade !== 0xFFFF) {
-    basic.push(`- エクストラアイテム（グレード${raw.extraGrade}）`);
+    basic.push(`- ${t("extraItem")(raw.extraGrade)}`);
   }
   const attack = item.attack || {};
   const valid = (value) => value && value !== 0xFFFF;
@@ -222,25 +331,25 @@ function tooltipSections(item) {
     attackValue = `${attack.low || attack.high}`;
   }
   if (attackValue || valid(attack.speedRaw)) {
-    const speed = valid(attack.speedRaw) ? ` (${(attack.speedRaw / 100).toFixed(2)} 秒)` : "";
-    basic.push(`- 攻撃力 ${attackValue}${speed}`.trim());
+    const speed = valid(attack.speedRaw) ? ` (${(attack.speedRaw / 100).toFixed(2)} ${t("seconds")})` : "";
+    basic.push(`- ${t("attack")} ${attackValue}${speed}`.trim());
   }
-  if (valid(attack.range)) basic.push(`- 射程 ${attack.range}`);
+  if (valid(attack.range)) basic.push(`- ${t("range")} ${attack.range}`);
   for (const text of [...(item.effects || []), ...(item.uniqueOps || [])]) {
     basic.push(...bulletLines(text));
   }
 
-  const reqLabels = ["力", "敏捷", "健康", "知恵", "知識", "カリスマ", "幸運"];
+  const reqLabels = L().reqLabels || [];
   const req = [];
   if (item.reqLv) {
     req.push(raw.requireMaxLevel && raw.requireMaxLevel !== 0xFFFF
-      ? `- レベル ${item.reqLv} ~ ${raw.requireMaxLevel}`
-      : `- レベル ${item.reqLv}`);
+      ? `- ${t("level")} ${item.reqLv} ~ ${raw.requireMaxLevel}`
+      : `- ${t("level")} ${item.reqLv}`);
   }
   (item.reqStatus || []).forEach((value, index) => {
     if (value) req.push(`- ${reqLabels[index]} ${value}`);
   });
-  const equipUseLabels = ["レベル", "力", "敏捷", "健康", "カリスマ", "知識", "知恵", "幸運"];
+  const equipUseLabels = [t("level"), ...(L().reqLabels || []).slice(0, 3), (L().reqLabels || [])[5], (L().reqLabels || [])[4], (L().reqLabels || [])[3], (L().reqLabels || [])[6]];
   if (raw.equipUseLimitContents !== undefined && raw.equipUseLimitContents !== 0xFFFF
       && raw.equipUseLimitMethod === 0xFFFF
       && equipUseLabels[raw.equipUseLimitContents]) {
@@ -248,14 +357,14 @@ function tooltipSections(item) {
   }
 
   const supp = [];
-  if (item.price) supp.push(`- 価格: ${Number(item.price).toLocaleString()} G`);
-  if (item.stack > 1) supp.push(`- スタック上限 ${item.stack}`);
+  if (item.price) supp.push(`- ${t("price")}: ${Number(item.price).toLocaleString()} G`);
+  if (item.stack > 1) supp.push(`- ${t("stackLimit")} ${item.stack}`);
 
   return [
-    ["基本情報", basic],
-    ["要求能力値", req],
-    ["着用可能な職業", [`- ${jobsText(item)}`]],
-    ["補足情報", supp],
+    [t("basic"), basic],
+    [t("requirements"), req],
+    [t("usableJobs"), [`- ${jobsText(item)}`]],
+    [t("supplement"), supp],
   ];
 }
 function sectionHtml(title, lines) {
@@ -271,8 +380,9 @@ function detailHtml(item) {
   return `<div class="detail-box">${tooltipSectionsHtml(item)}</div>`;
 }
 function origNameHtml(item) {
-  return item.nameOriginal && item.nameOriginal !== item.name
-    ? `<div class="orig-name">${esc(item.nameOriginal)}</div>` : "";
+  const sub = LANG === "ja" ? item.nameOriginal : (item.nameAlt || item.nameOriginal);
+  return sub && sub !== item.name
+    ? `<div class="orig-name">${esc(sub)}</div>` : "";
 }
 function cardHtml(item) {
   return `<article class="item-card" data-id="${item.id}">
@@ -285,7 +395,7 @@ function cardHtml(item) {
         <div class="card-sub">
           <span class="type-chip">${esc(item.typeName)}</span>
           <span>DropLv ${item.dropLv}</span>
-          <span>係数 ${item.dropCoefficient}</span>
+          <span>${t("coefficient")} ${item.dropCoefficient}</span>
         </div>
         ${item.limits?.length ? `<div class="badge-line">${limitHtml(item)}</div>` : ""}
       </div>
@@ -295,37 +405,44 @@ function cardHtml(item) {
 }
 
 function populateFilters() {
+  const typeValue = $("qType").value;
+  const jobValue = $("qJob").value;
   const typeSelect = $("qType");
-  for (const group of META.typeGroups || []) {
+  typeSelect.innerHTML = `<option value="">${esc(t("all"))}</option>`;
+  (META.typeGroups || []).forEach((types, groupIndex) => {
     const optgroup = document.createElement("optgroup");
-    optgroup.label = group.label;
-    for (const typeId of group.types) {
+    optgroup.label = (L().typeGroupLabels || [])[groupIndex] || "";
+    for (const typeId of types) {
       const option = document.createElement("option");
       option.value = String(typeId);
-      option.textContent = (META.types || {})[String(typeId)] || String(typeId);
+      option.textContent = (L().types || {})[String(typeId)] || String(typeId);
       optgroup.appendChild(option);
     }
     typeSelect.appendChild(optgroup);
-  }
+  });
+  typeSelect.value = typeValue;
   const jobSelect = $("qJob");
-  (META.jobs || []).forEach((name, index) => {
+  jobSelect.innerHTML = `<option value="">${esc(t("all"))}</option>`;
+  (L().jobs || []).forEach((name, index) => {
     const option = document.createElement("option");
     option.value = String(index);
     option.textContent = name;
     jobSelect.appendChild(option);
   });
-  $("quickFilters").innerHTML = (META.quickFilters || []).map((filter) =>
-    `<button type="button" class="chip" data-quick="${esc(filter.id)}">${esc(filter.label)}</button>`).join("");
-  $("limitFilters").innerHTML = Object.entries(META.limitLabels || {}).map(([key, label]) =>
-    `<button type="button" class="chip" data-limit="${esc(key)}">${esc(label)}</button>`).join("");
-  $("metaLine").textContent =
-    `Version ${META.gameVersion || "?"} / アイテム ${META.itemCount || ITEMS.length}件 / オプション ${META.prefixCount || PREFIXES.length}件 / 生成 ${META.generatedDate || ""}`;
+  jobSelect.value = jobValue;
+  $("quickFilters").innerHTML = (META.quickFilters || []).map((id) =>
+    `<button type="button" class="chip${state.quick === id ? " active" : ""}" data-quick="${esc(id)}">${esc((L().quickLabels || {})[id] || id)}</button>`).join("");
+  $("limitFilters").innerHTML = Object.entries(L().limitLabels || {}).map(([key, label]) =>
+    `<button type="button" class="chip${state.limits.has(key) ? " active" : ""}" data-limit="${esc(key)}">${esc(label)}</button>`).join("");
+  $("metaLine").textContent = t("metaLine")(
+    META.gameVersion || "?", META.itemCount || ITEMS.length,
+    META.prefixCount || PREFIXES.length, META.generatedDate || "");
 }
 
 function itemSearchText(item) {
   if (!item._search) {
     item._search = [
-      item.id, item.name, item.nameOriginal, item.typeName,
+      item.id, item.name, item.nameAlt, item.nameOriginal, item.typeName,
       ...(item.effects || []), ...(item.uniqueOps || []), ...(item.jobNames || []),
     ].join(" ").toLowerCase();
   }
@@ -362,7 +479,7 @@ function sortItems() {
   const key = state.sortKey;
   state.filtered.sort((a, b) => {
     const av = a[key], bv = b[key];
-    const result = typeof av === "string" ? av.localeCompare(bv, "ja") : (av || 0) - (bv || 0);
+    const result = typeof av === "string" ? av.localeCompare(bv, LANG) : (av || 0) - (bv || 0);
     return state.sortAsc ? result : -result;
   });
 }
@@ -381,8 +498,8 @@ function renderItems() {
   const size = Number($("pageSize").value);
   const page = pageSlice(state.filtered, state.page, size);
   state.page = page.current;
-  $("resultCount").innerHTML = `<strong>${state.filtered.length}</strong> 件`;
-  $("activeFilter").textContent = state.quick ? `クイック: ${state.quick}` : "";
+  $("resultCount").innerHTML = `<strong>${state.filtered.length}</strong> ${t("count")}`;
+  $("activeFilter").textContent = state.quick ? t("quickActive")((L().quickLabels || {})[state.quick] || state.quick) : "";
   $("listView").hidden = state.view !== "list";
   $("cardView").hidden = state.view !== "card";
   if (state.view === "list") {
@@ -404,7 +521,7 @@ function applyPrefixFilters(resetPage = true) {
   const q = $("pq").value.trim().toLowerCase();
   state.filteredPrefixes = PREFIXES.filter((prefix) => {
     if (!q) return true;
-    return [prefix.id, prefix.code, prefix.name, prefix.nameSecond, prefix.nameOriginal, prefix.effect]
+    return [prefix.id, prefix.code, prefix.name, prefix.nameSecond, prefix.nameAlt, prefix.nameOriginal, prefix.effect]
       .join(" ").toLowerCase().includes(q);
   });
   if (resetPage) state.prefixPage = 1;
@@ -415,10 +532,10 @@ function renderPrefixes() {
   const size = Number($("pPageSize").value);
   const page = pageSlice(state.filteredPrefixes, state.prefixPage, size);
   state.prefixPage = page.current;
-  $("prefixCount").innerHTML = `<strong>${state.filteredPrefixes.length}</strong> 件`;
+  $("prefixCount").innerHTML = `<strong>${state.filteredPrefixes.length}</strong> ${t("count")}`;
   $("prefixBody").innerHTML = page.rows.map((prefix) => `
     <tr><td>${prefix.id}</td><td><strong>${esc(prefix.name)}</strong>
-      ${prefix.nameOriginal && prefix.nameOriginal !== prefix.name ? `<div class="muted">${esc(prefix.nameOriginal)}</div>` : ""}</td>
+      ${origNameHtml(prefix).replace("orig-name", "muted")}</td>
       <td>${esc(prefix.effect)}</td><td>${prefix.reqLv || "-"}</td><td>${prefix.code}</td></tr>`).join("");
   $("prefixPagination").innerHTML = paginationHtml(page.current, page.total, "prefixes");
 }
@@ -452,6 +569,7 @@ function resetFilters() {
 }
 function syncUrl() {
   const params = new URLSearchParams();
+  params.set("lang", LANG);
   if (state.tab !== "items") params.set("tab", state.tab);
   if ($("q").value) params.set("q", $("q").value);
   if ($("qType").value) params.set("type", $("qType").value);
@@ -504,7 +622,17 @@ function bindEvents() {
   $("tabPrefixes").addEventListener("click", () => setTab("prefixes"));
   $("viewSwitch").addEventListener("click", () =>
     setView(state.view === "list" ? "card" : "list"));
-  $("btnReset").addEventListener("click", resetFilters);
+  document.querySelectorAll(".btn-reset").forEach((button) =>
+    button.addEventListener("click", () => {
+      if (state.tab === "prefixes") {
+        $("pq").value = "";
+        applyPrefixFilters(true);
+      } else {
+        resetFilters();
+      }
+    }));
+  document.querySelectorAll("[data-lang]").forEach((button) =>
+    button.addEventListener("click", () => switchLang(button.dataset.lang)));
   $("quickFilters").addEventListener("click", (event) => {
     const button = event.target.closest("[data-quick]");
     if (!button) return;
@@ -561,11 +689,27 @@ function bindEvents() {
   });
 }
 
-populateFilters();
-bindEvents();
-restoreUrl();
-applyFilters(false);
-applyPrefixFilters(false);
+async function switchLang(lang) {
+  if (!LANGUAGES.includes(lang) || lang === LANG) return;
+  LANG = lang;
+  try { localStorage.setItem("rsc-lang", lang); } catch (e) { /* ignore */ }
+  applyLangTexts();
+  await loadData(lang);
+  populateFilters();
+  applyFilters(false);
+  applyPrefixFilters(false);
+  syncUrl();
+}
+(async () => {
+  applyLangTexts();
+  $("metaLine").textContent = t("loading");
+  await loadData(LANG);
+  populateFilters();
+  bindEvents();
+  restoreUrl();
+  applyFilters(false);
+  applyPrefixFilters(false);
+})();
 
 </script>
 </body>

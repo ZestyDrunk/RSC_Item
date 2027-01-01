@@ -7,7 +7,7 @@ import shutil
 from datetime import date
 from pathlib import Path
 
-from .constants import JOBS, LIMIT_LABELS, QUICK_FILTERS, TARGET_CHECKED_DATE, TARGET_RSC_VERSION, TYPE_GROUPS, TYPE_MAP
+from .constants import JOBS, LANGUAGES, QUICK_FILTERS, TARGET_CHECKED_DATE, TARGET_RSC_VERSION, TYPE_GROUPS
 from .badges import build_badge_assets
 from .icons import ICON_SIZE, build_icon_tiles
 from .itemdb import parse_item_dat
@@ -43,25 +43,54 @@ def build_site(game_dir: Path, out_dir: Path, debug_json: bool = False) -> dict:
     item_dat = game_dir / "Data" / "Scenario" / "Red Stone" / "item.dat"
     icon_smi = game_dir / "Data" / "Misc" / "iconItem.smi"
     item_type_sad = game_dir / "Data" / "Interface" / "game" / "itemType.sad"
-    lang_dir = game_dir / "lang" / "jp"
+    lang_dirs = {"ja": game_dir / "lang" / "jp", "en": game_dir / "lang" / "en"}
     inputs = {
         "itemDat": item_dat,
         "iconItemSmi": icon_smi,
         "itemTypeSad": item_type_sad,
-        "itemNames": lang_dir / "special_itemNames.lua",
-        "itemExplain": lang_dir / "special_itemExplain.lua",
-        "prefixExplain": lang_dir / "special_prefixExplain.lua",
-        "prefixNames": lang_dir / "special_prefixNames.lua",
     }
-    missing = [str(path) for path in inputs.values() if not path.is_file()]
+    for lang, lang_dir in lang_dirs.items():
+        for key, filename in (
+            ("itemNames", "special_itemNames.lua"),
+            ("itemExplain", "special_itemExplain.lua"),
+            ("prefixExplain", "special_prefixExplain.lua"),
+            ("prefixNames", "special_prefixNames.lua"),
+        ):
+            inputs[f"{key}_{lang}"] = lang_dir / filename
+    # Japanese is required; English is optional so clients without the
+    # English text still generate a Japanese-only site.
+    required = [path for key, path in inputs.items() if not key.endswith("_en")]
+    missing = [str(path) for path in required if not path.is_file()]
     if missing:
         raise FileNotFoundError("missing RSC input files:\n" + "\n".join(missing))
+    languages = ["ja"]
+    if all(inputs[f"{key}_en"].is_file() for key in
+           ("itemNames", "itemExplain", "prefixExplain", "prefixNames")):
+        languages.append("en")
 
-    jp_names = load_lua_table(inputs["itemNames"])
-    item_templates = load_lua_table(inputs["itemExplain"])
-    prefix_templates = load_lua_table(inputs["prefixExplain"])
-    prefix_names = load_prefix_names(inputs["prefixNames"])
-    parsed = parse_item_dat(item_dat, jp_names, item_templates, prefix_templates, prefix_names)
+    parsed_by_lang = {}
+    for lang in languages:
+        parsed_by_lang[lang] = parse_item_dat(
+            item_dat,
+            load_lua_table(inputs[f"itemNames_{lang}"]),
+            load_lua_table(inputs[f"itemExplain_{lang}"]),
+            load_lua_table(inputs[f"prefixExplain_{lang}"]),
+            load_prefix_names(inputs[f"prefixNames_{lang}"]),
+            lang=lang,
+        )
+    # Cross-language names power the sub-display and bilingual search.
+    if len(languages) > 1:
+        for lang in languages:
+            other = next(code for code in languages if code != lang)
+            other_items = {item["id"]: item for item in parsed_by_lang[other]["items"]}
+            for item in parsed_by_lang[lang]["items"]:
+                item["nameAlt"] = other_items[item["id"]]["name"]
+                if not item["name"]:
+                    item["name"] = item["nameAlt"]
+            other_prefixes = {pfx["id"]: pfx for pfx in parsed_by_lang[other]["prefixes"]}
+            for pfx in parsed_by_lang[lang]["prefixes"]:
+                pfx["nameAlt"] = other_prefixes[pfx["id"]]["name"]
+    parsed = parsed_by_lang["ja"]
     items = parsed["items"]
     prefixes = parsed["prefixes"]
 
@@ -74,8 +103,9 @@ def build_site(game_dir: Path, out_dir: Path, debug_json: bool = False) -> dict:
         {int(item["icon"]) for item in items},
         out_dir / "assets" / "item-icons",
     )
-    for item in items:
-        item["iconTile"] = icon_map.get(int(item["icon"]))
+    for lang in languages:
+        for item in parsed_by_lang[lang]["items"]:
+            item["iconTile"] = icon_map.get(int(item["icon"]))
     badges = build_badge_assets(item_type_sad, out_dir / "assets" / "badges")
 
     # Copy the web template. Generated root files mirror builder/web.
@@ -91,45 +121,57 @@ def build_site(game_dir: Path, out_dir: Path, debug_json: bool = False) -> dict:
         "generatedDate": date.today().isoformat(),
         "itemCount": len(items),
         "prefixCount": len(prefixes),
-        "jobs": [name for name, _ in JOBS],
         "jobGenders": [gender for _, gender in JOBS],
-        "types": {str(k): v for k, v in TYPE_MAP.items()},
-        "typeGroups": [
-            {"label": label, "types": types} for label, types in TYPE_GROUPS
-        ],
-        "limitLabels": LIMIT_LABELS,
-        "quickFilters": QUICK_FILTERS,
+        "typeGroups": [types for _, types in TYPE_GROUPS],
+        "quickFilters": [f["id"] for f in QUICK_FILTERS],
+        "languages": languages,
+        "i18n": {
+            lang: {
+                "jobs": LANGUAGES[lang]["jobs"],
+                "types": {str(k): v for k, v in LANGUAGES[lang]["types"].items()},
+                "typeGroupLabels": LANGUAGES[lang]["typeGroupLabels"],
+                "reqLabels": LANGUAGES[lang]["reqLabels"],
+                "limitLabels": LANGUAGES[lang]["limitLabels"],
+                "quickLabels": LANGUAGES[lang]["quickLabels"],
+            }
+            for lang in languages
+        },
         "iconSize": ICON_SIZE,
         "badges": {str(k): v for k, v in badges.items()},
         "inputs": {
             key: {"bytes": path.stat().st_size, "sha256": _sha256(path)}
-            for key, path in inputs.items()
+            for key, path in inputs.items() if path.is_file()
         },
         "itemDat": parsed["meta"],
     }
     # Public data stays lean: full raw records are only in debug JSON.
-    # A small raw subset remains for the DEV view.
-    public_items = []
-    for item in items:
-        public = {key: value for key, value in item.items() if key != "raw"}
-        raw = item.get("raw") or {}
-        public["raw"] = {
-            key: raw.get(key)
-            for key in (
-                "attr", "flags", "jobMask", "genderWord", "questRaw",
-                "extraGrade", "exceptionItem", "baseItem", "itemEffect",
-                "coolTimeSecond", "requireMaxLevel",
-                "equipUseLimitContents", "equipUseLimitValue", "equipUseLimitMethod",
-            )
-        }
-        public_items.append(public)
-    public_prefixes = [
-        {key: value for key, value in prefix.items() if key != "raw"}
-        for prefix in prefixes
-    ]
+    # A small raw subset remains for the DEV view. Data files are split
+    # by language so the browser only loads the language it shows.
+    def public_items(lang_items):
+        result = []
+        for item in lang_items:
+            public = {key: value for key, value in item.items() if key != "raw"}
+            raw = item.get("raw") or {}
+            public["raw"] = {
+                key: raw.get(key)
+                for key in (
+                    "attr", "flags", "jobMask", "genderWord", "questRaw",
+                    "extraGrade", "exceptionItem", "baseItem", "itemEffect",
+                    "coolTimeSecond", "requireMaxLevel",
+                    "equipUseLimitContents", "equipUseLimitValue", "equipUseLimitMethod",
+                )
+            }
+            result.append(public)
+        return result
+
     _write_js(out_dir / "data" / "meta.js", "RSC_META", meta)
-    _write_js(out_dir / "data" / "items.js", "RSC_ITEMS", public_items)
-    _write_js(out_dir / "data" / "prefixes.js", "RSC_PREFIXES", public_prefixes)
+    for lang in languages:
+        suffix = "" if lang == "ja" else f".{lang}"
+        _write_js(out_dir / "data" / f"items{suffix}.js", "RSC_ITEMS",
+                  public_items(parsed_by_lang[lang]["items"]))
+        _write_js(out_dir / "data" / f"prefixes{suffix}.js", "RSC_PREFIXES",
+                  [{key: value for key, value in pfx.items() if key != "raw"}
+                   for pfx in parsed_by_lang[lang]["prefixes"]])
 
     if debug_json:
         debug_dir = out_dir / "debug"

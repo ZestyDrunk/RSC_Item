@@ -66,3 +66,71 @@ QUICK_FILTERS = [
     {"id": "unique", "label": "ユニーク"},
     {"id": "dxu", "label": "DXU"},
 ]
+
+# English display tables. Job names match the client's English text;
+# type names have no client source, so they are maintained here.
+JOBS_EN = [
+    "Knight", "Warrior", "Wizard", "Werewolf", "Priest", "Fallen Angel",
+    "Rogue", "Fighter", "Magic Lancer", "Magic Archer", "Beast Tamer",
+    "Summoner", "Princess", "Magical Girl", "Necromancer", "Devil",
+    "Soul Bringer", "Champion", "Opticalist", "Beastman", "Maid",
+    "Demon Sorceress",
+]
+
+TYPE_MAP_EN = {
+    0: "Hat", 1: "Crown", 2: "Gloves", 3: "Throwing Spear", 4: "Claw",
+    5: "Wrist", 6: "Belt", 7: "Shoes", 8: "Necklace", 9: "Ring",
+    10: "Earring", 11: "Back", 12: "Brooch", 13: "Arm Tattoo",
+    14: "Shoulder Tattoo", 15: "Cross", 16: "Armor", 17: "Job Armor",
+    18: "One-Handed Sword", 19: "Shield", 20: "Two-Handed Sword",
+    21: "Staff", 22: "Fang", 23: "Club", 24: "Wing", 25: "Dagger",
+    26: "Bow", 27: "Arrow", 28: "Spear", 29: "Flute", 30: "Sling",
+    31: "Bottle", 32: "Rod", 33: "Whip", 34: "Gemstone", 35: "Red Potion",
+    36: "Blue Potion", 37: "Potion", 38: "Stat Boost", 39: "Cure",
+    40: "Resurrection", 41: "Key", 42: "Return", 43: "Skill Scroll",
+    44: "Snack", 45: "Elixir", 46: "Magic Liquid", 47: "Setting Gemstone",
+    48: "Special Item", 49: "Quest Item", 50: "Cash Item", 51: "Enchant",
+    52: "Lottery", 54: "Scythe", 55: "Champion Weapon", 56: "Book",
+    58: "Dual Swords", 59: "Broom", 60: "Dark Core", 61: "Costume",
+    62: "Magic Stone",
+}
+
+TYPE_GROUP_LABELS_EN = ["Weapons", "Armor", "Accessories", "Other"]
+REQ_LABELS_EN = ["Strength", "Agility", "Health", "Wisdom", "Knowledge",
+                 "Charisma", "Luck"]
+LIMIT_LABELS_EN = {
+    "trade": "Untradable",
+    "bank": "Cannot Bank",
+    "expiry": "Expires",
+    "quest": "Quest",
+    "nostack": "No Stack",
+}
+QUICK_FILTER_LABELS_EN = {"unique": "Unique"}
+
+# Per-language display tables consumed by the builder and the web UI.
+# Adding a language means adding an entry here plus its client Lua files.
+LANGUAGES = {
+    "ja": {
+        "jobs": [name for name, _ in JOBS],
+        "types": TYPE_MAP,
+        "typeGroupLabels": [label for label, _ in TYPE_GROUPS],
+        "reqLabels": REQ_LABELS,
+        "limitLabels": LIMIT_LABELS,
+        "quickLabels": {f["id"]: f["label"] for f in QUICK_FILTERS},
+        "maleOnly": "男性キャラ専用アイテム",
+        "femaleOnly": "女性キャラ専用アイテム",
+    },
+    "en": {
+        "jobs": JOBS_EN,
+        "types": TYPE_MAP_EN,
+        "typeGroupLabels": TYPE_GROUP_LABELS_EN,
+        "reqLabels": REQ_LABELS_EN,
+        "limitLabels": LIMIT_LABELS_EN,
+        "quickLabels": {
+            f["id"]: QUICK_FILTER_LABELS_EN.get(f["id"], f["label"])
+            for f in QUICK_FILTERS
+        },
+        "maleOnly": "Male characters only",
+        "femaleOnly": "Female characters only",
+    },
+}

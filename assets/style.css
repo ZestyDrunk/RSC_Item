@@ -147,3 +147,16 @@ tbody tr.item-row:hover{background:#182236}
   .tabs{margin-left:0}
   .tab{padding:8px 16px}
 }
+
+.lang-switch { display: inline-flex; gap: 2px; margin-left: auto; }
+.lang-switch button {
+  background: transparent; color: var(--muted, #b8a888);
+  border: 1px solid rgba(212, 175, 55, .35); border-radius: 999px;
+  padding: 4px 12px; cursor: pointer; font-size: 13px;
+}
+.lang-switch button.active {
+  color: #111; background: linear-gradient(180deg, #e8c96a, #c9a227);
+  border-color: #e8c96a; font-weight: 700;
+}
+.lang-switch { padding-bottom: 12px; }
+.site-header .dev-toggle { margin-left: 0; }
