@@ -24,3 +24,5 @@ Thumbs.db
 # ローカル同期用BAT
 RSC_sync.bat
 RSC_sync.txt
+RSC_update.bat
+RSC_update.txt
