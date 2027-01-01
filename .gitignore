@@ -20,3 +20,7 @@ docs/
 # OS
 .DS_Store
 Thumbs.db
+
+# ローカル同期用BAT
+RSC_sync.bat
+RSC_sync.txt
